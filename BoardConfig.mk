@@ -87,8 +87,8 @@ TARGET_KERNEL_CONFIG := \
     vendor/sun_perf.config \
     vendor/onyx_perf.config
 
-# Yasvara builds this 6.12 kernel without LTO (onyx_perf.config sets
-# LTO_NONE for bring-up), so do not force ThinLTO here.
+# onyx_perf.config picks Clang full LTO (it keeps CONFIG_RUST on), so do not
+# force ThinLTO here.
 
 BOARD_BOOT_HEADER_VERSION := 4
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
