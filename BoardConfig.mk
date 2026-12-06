@@ -82,6 +82,9 @@ TARGET_KERNEL_SOURCE := kernel/xiaomi/sm8735
 # Clang 21, the toolchain Yasvara validates this 6.12 kernel with: the
 # default Clang 22 ships a libclang that bindgen cannot load.
 TARGET_KERNEL_CLANG_VERSION := r563880c
+# Rust is required: ashmem and binder are Rust drivers on 6.12. Use AOSP's
+# 1.83.0 toolchain from prebuilts/rust-toolchain (synced by the beans).
+TARGET_KERNEL_RUST_VERSION := 1.83.0
 TARGET_KERNEL_CONFIG := \
     gki_defconfig \
     vendor/sun_perf.config \
