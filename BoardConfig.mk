@@ -85,7 +85,8 @@ TARGET_KERNEL_CLANG_VERSION := r563880c
 TARGET_KERNEL_CONFIG := \
     gki_defconfig \
     vendor/sun_perf.config \
-    vendor/onyx_perf.config
+    vendor/onyx_perf.config \
+    vendor/onyx_aospa.config
 
 # onyx_perf.config picks Clang full LTO (it keeps CONFIG_RUST on), so do not
 # force ThinLTO here.
@@ -130,7 +131,9 @@ second_stage_modules := $(strip $(shell sed 's/#.*$$//;/^$$/d' $(DEVICE_PATH)/mo
 vendor_dlkm_modules := $(strip $(shell sed 's/#.*$$//;/^$$/d' $(DEVICE_PATH)/modules/modules.list.vendor_dlkm))
 
 bzl-modules = $(shell sed -n '$(foreach b,$(1),/^$(b)/,/^]/p;)' $(TARGET_KERNEL_SOURCE)/modules.bzl | sed -n 's,^[[:space:]]*".*/\([^"]*\)".*,\1,p')
-gki_modules := $(strip $(call bzl-modules,_COMMON_GKI _ARM64_GKI))
+# rust_binder.ko is not built: AOSPA's rustc is too old for this kernel and
+# onyx_aospa.config turns Rust off (binder is the built-in C driver).
+gki_modules := $(filter-out rust_binder.ko,$(strip $(call bzl-modules,_COMMON_GKI _ARM64_GKI)))
 kunit_modules := $(strip $(call bzl-modules,_KUNIT_FRAMEWORK _KUNIT_COMMON _KUNIT_CLK))
 
 BOARD_SYSTEM_KERNEL_MODULES_LOAD := $(gki_modules)
