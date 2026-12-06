@@ -58,6 +58,12 @@ PRODUCT_AAPT_PREF_CONFIG := xxhdpi
 BOARD_SHIPPING_API_LEVEL := 202404
 PRODUCT_SHIPPING_API_LEVEL := 35
 
+# The device manifest targets kernel FCM 202404, which only lists 6.6 kernels,
+# while this tree builds Yasvara's 6.12 kernel (FCM 202504). Raising the FCM
+# level would hold penguin's vendor HALs to the 202504 requirements, so skip
+# only the kernel version check when packaging the OTA, as Yasvara does.
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+
 # Audio
 TARGET_USE_AIDL_QTI_BT_AUDIO := true
 
