@@ -688,9 +688,14 @@ on property:vendor.hardware.wlan.runsniffer.circular=stop
 on property:vendor.hardware.wlan.runsniffer.circular=start
     start vendor.sniffer.circular
 
-# Enable WLAN SSR recovery
+# Enable subsystem (ADSP/CDSP/MSS/WPSS) SSR recovery. The remoteprocs default
+# to recovery disabled, which turns any ADSP/CDSP/modem crash (an ADSP watchdog
+# during a USB OTG session, for example) into a full kernel panic.
 on property:persist.vendor.ssr.restart_level=ALL_ENABLE
     write /sys/kernel/cnss/recovery 3
+    write /sys/devices/platform/soc/3000000.remoteproc-adsp/remoteproc/remoteproc0/recovery enabled
+    write /sys/devices/platform/soc/32300000.remoteproc-cdsp/remoteproc/remoteproc1/recovery enabled
+    write /sys/devices/platform/soc/4080000.remoteproc-mss/remoteproc/remoteproc2/recovery enabled
     write /sys/devices/platform/soc/97000000.remoteproc-wpss/remoteproc/remoteproc3/recovery enabled
 
 on property:ro.boot.ramdump=enable
@@ -698,9 +703,13 @@ on property:ro.boot.ramdump=enable
     mount vfat /dev/block/bootdevice/by-name/ramdump /mnt/ramdump ro noatime uid=1000,gid=1000,umask=022
     restorecon_recursive /mnt/ramdump
 
-# Disable WLAN SSR recovery
+# Disable subsystem SSR recovery
 on property:persist.vendor.ssr.restart_level=ALL_DISABLE
     write /sys/kernel/cnss/recovery 0
+    write /sys/devices/platform/soc/3000000.remoteproc-adsp/remoteproc/remoteproc0/recovery disabled
+    write /sys/devices/platform/soc/32300000.remoteproc-cdsp/remoteproc/remoteproc1/recovery disabled
+    write /sys/devices/platform/soc/4080000.remoteproc-mss/remoteproc/remoteproc2/recovery disabled
+    write /sys/devices/platform/soc/97000000.remoteproc-wpss/remoteproc/remoteproc3/recovery disabled
 
 # enable wifi reset
 on property:persist.vendor.ssr.wifi.reset=true

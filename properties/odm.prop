@@ -111,6 +111,10 @@ persist.vendor.radio.dynamic_sar=1
 # Sensor
 persist.vendor.sensors.debug.hal_trigger_crash=true
 
+# SSR: recover the ADSP, CDSP, modem and WPSS subsystems after a crash
+# instead of panicking (see the ALL_ENABLE trigger in init.target.rc).
+persist.vendor.ssr.restart_level=ALL_ENABLE
+
 # Thermal
 persist.vendor.tracking.dfs=true
 
