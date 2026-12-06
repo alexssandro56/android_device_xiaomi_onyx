@@ -10,6 +10,10 @@ init_daemon_domain(charging)
 allow charging vendor_sysfs_battery_supply:dir r_dir_perms;
 allow charging vendor_sysfs_battery_supply:file rw_file_perms;
 allow charging vendor_sysfs_battery_supply:lnk_file r_file_perms;
+# /sys/class/power_supply/battery resolves under
+# /sys/devices/platform/soc/soc:mca_business_battery, a vendor_sysfs_xm_power
+# directory: without search the daemon never reaches the battery nodes.
+allow charging vendor_sysfs_xm_power:dir search;
 
 # Silent dac spamming
 dontaudit charging self:capability dac_override;
