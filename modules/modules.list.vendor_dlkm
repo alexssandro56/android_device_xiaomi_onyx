@@ -76,6 +76,5 @@ msm-eva.ko
 nxp-nci.ko
 spcom.ko
 spss_utils.ko
-ipclite_test.ko
 msm_video.ko
 msm_kgsl.ko

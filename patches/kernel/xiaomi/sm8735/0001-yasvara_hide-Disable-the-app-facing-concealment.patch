@@ -1,0 +1,61 @@
+From 0671d882ee704c9173b717103e2f13723c1cdff6 Mon Sep 17 00:00:00 2001
+From: alexssandro56 <56209544+alexssandro56@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 19:14:10 +0000
+Subject: [PATCH] yasvara_hide: Disable the app-facing concealment
+
+Make yasvara_is_app_uid() and the yasvara_hide_mounts_on(),
+yasvara_hide_maps_on() and yasvara_shadow_props_on() gates return false.
+Every concealment hook is gated on them: hiding ROM/SELinux/ADB paths
+and dirents from apps, rewriting mountinfo, maps, smaps, statfs and
+st_dev for apps and the zygote, the shadow SELinux policy and shadow
+property areas served to apps, and the jdwp-control refusal. With the
+gates closed, apps see the real system and the sysfs switches under
+/sys/kernel/yasvara_hide have no effect.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01QY97AsgNLyAwQpzrsxC9zt
+---
+ include/linux/yasvara_hide.h | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/include/linux/yasvara_hide.h b/include/linux/yasvara_hide.h
+index 528feab2e..37bc1d2ec 100644
+--- a/include/linux/yasvara_hide.h
++++ b/include/linux/yasvara_hide.h
+@@ -277,22 +277,29 @@ void yasvara_attach_shadow_prop_slow(struct file *file);
+ 
+ static __always_inline bool yasvara_hide_mounts_on(void)
+ {
+-	return static_branch_unlikely(&yasvara_hide_mounts_key);
++	return false;
+ }
+ 
+ static __always_inline bool yasvara_hide_maps_on(void)
+ {
+-	return static_branch_unlikely(&yasvara_hide_maps_key);
++	return false;
+ }
+ 
+ static __always_inline bool yasvara_shadow_props_on(void)
+ {
+-	return static_branch_unlikely(&yasvara_shadow_props_key);
++	return false;
+ }
+ 
++/*
++ * Disabled for this ROM: every concealment hook (path/dirent/stat/open
++ * hiding, mountinfo/maps/smaps/statfs rewriting, the shadow SELinux policy
++ * and shadow property areas, the jdwp-control refusal) is gated on this and
++ * on the *_on() helpers above, so all of them now leave apps an accurate
++ * view of the system.
++ */
+ static inline bool yasvara_is_app_uid(void)
+ {
+-	return (from_kuid(&init_user_ns, current_uid()) % 100000) >= 10000;
++	return false;
+ }
+ 
+ struct vfsmount;
+-- 
+2.43.0
+

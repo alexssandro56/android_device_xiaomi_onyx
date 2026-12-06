@@ -65,7 +65,7 @@ DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/configs/vintf/manifest.xml
 # Kernel
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 TARGET_HAS_GENERIC_KERNEL_HEADERS := true
-TARGET_KERNEL_VERSION := 6.6
+TARGET_KERNEL_VERSION := 6.12
 
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_RAMDISK_USE_LZ4 := true
@@ -77,15 +77,18 @@ BOARD_KERNEL_IMAGE_NAME := Image
 
 BOARD_USES_QCOM_MERGE_DTBS_SCRIPT := true
 
-TARGET_KERNEL_SOURCE := kernel/xiaomi/onyx
+TARGET_KERNEL_ADDITIONAL_FLAGS := TARGET_PRODUCT=$(PRODUCT_DEVICE)
+TARGET_KERNEL_SOURCE := kernel/xiaomi/sm8735
+# Clang 21, the toolchain Yasvara validates this 6.12 kernel with: the
+# default Clang 22 ships a libclang that bindgen cannot load.
+TARGET_KERNEL_CLANG_VERSION := r563880c
 TARGET_KERNEL_CONFIG := \
     gki_defconfig \
-    vendor/custom.config \
     vendor/sun_perf.config \
     vendor/onyx_perf.config
 
-# Link the kernel and its modules with Clang ThinLTO
-KERNEL_LTO := thin
+# Yasvara builds this 6.12 kernel without LTO (onyx_perf.config sets
+# LTO_NONE for bring-up), so do not force ThinLTO here.
 
 BOARD_BOOT_HEADER_VERSION := 4
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
@@ -123,8 +126,8 @@ BOARD_BOOTCONFIG := \
 
 # Kernel modules
 first_stage_modules := $(strip $(shell sed 's/#.*$$//;/^$$/d' $(TARGET_KERNEL_SOURCE)/modules.list.msm.sun $(DEVICE_PATH)/modules/modules.list.first_stage))
-second_stage_modules := $(strip $(shell cat $(DEVICE_PATH)/modules/modules.list.second_stage))
-vendor_dlkm_modules := $(strip $(shell cat $(DEVICE_PATH)/modules/modules.list.vendor_dlkm))
+second_stage_modules := $(strip $(shell sed 's/#.*$$//;/^$$/d' $(DEVICE_PATH)/modules/modules.list.second_stage))
+vendor_dlkm_modules := $(strip $(shell sed 's/#.*$$//;/^$$/d' $(DEVICE_PATH)/modules/modules.list.vendor_dlkm))
 
 bzl-modules = $(shell sed -n '$(foreach b,$(1),/^$(b)/,/^]/p;)' $(TARGET_KERNEL_SOURCE)/modules.bzl | sed -n 's,^[[:space:]]*".*/\([^"]*\)".*,\1,p')
 gki_modules := $(strip $(call bzl-modules,_COMMON_GKI _ARM64_GKI))
@@ -140,7 +143,7 @@ BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(first_stage_modules) $(se
 BOOT_KERNEL_MODULES := $(first_stage_modules) $(second_stage_modules)
 SYSTEM_KERNEL_MODULES := $(gki_modules) $(kunit_modules)
 
-TARGET_KERNEL_EXT_MODULE_ROOT := kernel/xiaomi/onyx-modules
+TARGET_KERNEL_EXT_MODULE_ROOT := kernel/xiaomi/sm8735-modules
 TARGET_KERNEL_EXT_MODULES := \
     qcom/opensource/mmrm-driver \
     qcom/opensource/mm-drivers/hw_fence \
@@ -169,7 +172,7 @@ TARGET_KERNEL_EXT_MODULES := \
     qcom/opensource/touch-drivers \
     qcom/opensource/video-driver \
     qcom/opensource/wlan/platform \
-    qcom/opensource/wlan/qcacld-3.0/.wcn7750 \
+    qcom/opensource/wlan/qcacld-3.0 \
     qcom/opensource/bt-kernel \
     nxp/opensource/driver
 
