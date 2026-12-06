@@ -27,3 +27,11 @@ onyx_apply_patches() {
     done
 }
 onyx_apply_patches
+
+# prebuilts/rust-toolchain is only the 6.12 kernel's Rust compiler, but it
+# ships an Android.bp that redefines the platform Rust prebuilt variables and
+# breaks the Soong bootstrap. Soong's finder skips directories that hold a
+# .find-ignore file, so mark it.
+if [ -d "$(gettop)/prebuilts/rust-toolchain" ]; then
+    touch "$(gettop)/prebuilts/rust-toolchain/.find-ignore"
+fi
