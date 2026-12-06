@@ -1,0 +1,64 @@
+From 4e42df6add4248ee1196fc91bd0efff445e95262 Mon Sep 17 00:00:00 2001
+From: alexssandro56 <56209544+alexssandro56@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 19:00:55 +0000
+Subject: [PATCH] sepolicy: Use the onyx AOSPA tree's misys and miev type names
+
+The Yasvara onyx tree names the HypSys HAL domain hal_misys_vendor and the
+/dev/miev node miev_device. The AOSPA onyx tree calls them
+hal_hypsys_vendor, hal_hypsys_vendor_service and vendor_miev_device, so the
+camera policy referenced types that do not exist there and sepolicy fails
+to compile. Use the AOSPA names.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01QY97AsgNLyAwQpzrsxC9zt
+---
+ sepolicy/vendor/platform_app.te | 6 +++---
+ sepolicy/vendor/priv_app.te     | 6 +++---
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/sepolicy/vendor/platform_app.te b/sepolicy/vendor/platform_app.te
+index 3060f94..c254aaa 100644
+--- a/sepolicy/vendor/platform_app.te
++++ b/sepolicy/vendor/platform_app.te
+@@ -5,12 +5,12 @@ binder_use(platform_app_all)
+ binder_call(platform_app_all, hal_camera_default)
+ 
+ allow platform_app_all hal_aidlbgservice_service:service_manager find;
+-allow platform_app_all hal_misys_vendor_service:service_manager find;
+-binder_call(platform_app_all, hal_misys_vendor)
++allow platform_app_all hal_hypsys_vendor_service:service_manager find;
++binder_call(platform_app_all, hal_hypsys_vendor)
+ 
+ # MIVI2: provider -> app capture-result callbacks + miev event reporting
+ binder_call(hal_camera_default, platform_app_all)
+-allow platform_app_all miev_device:chr_file { open write };
++allow platform_app_all vendor_miev_device:chr_file { open write };
+ 
+ allow platform_app_all adsprpcd_file:dir { open read search };
+ 
+diff --git a/sepolicy/vendor/priv_app.te b/sepolicy/vendor/priv_app.te
+index 3050e5c..81393b8 100644
+--- a/sepolicy/vendor/priv_app.te
++++ b/sepolicy/vendor/priv_app.te
+@@ -9,15 +9,15 @@
+ allow priv_app_all hal_aidlbgservice_service:service_manager find;
+ 
+ # Xiaomi misys HAL (vendor.xiaomi.hardware.misys)
+-allow priv_app_all hal_misys_vendor_service:service_manager find;
+-binder_call(priv_app_all, hal_misys_vendor)
++allow priv_app_all hal_hypsys_vendor_service:service_manager find;
++binder_call(priv_app_all, hal_hypsys_vendor)
+ 
+ # Binder callbacks from camera provider into the app (capture results)
+ binder_call(hal_camera_default, priv_app_all)
+ binder_call(priv_app_all, hal_camera_default)
+ 
+ # MIVI event reporting device
+-allow priv_app_all miev_device:chr_file { open write };
++allow priv_app_all vendor_miev_device:chr_file { open write };
+ 
+ # Vendor props probed by camera setup / algo framework
+ # NOTE: vendor_default_prop is neverallow-protected by platform policy —
+-- 
+2.43.0
+

@@ -444,7 +444,7 @@ PRODUCT_COPY_FILES += \
 # Game Turbo
 $(call inherit-product-if-exists, packages/apps/NotGameTurbo/notgameturbo.mk)
 
-# LeicaCamera (xiaomi-onyx-playground)
-$(call inherit-product-if-exists, vendor/xiaomi/onyx-leicacamera/onyx-leicacamera-vendor.mk)
+# MIUI camera (Yasvara-Devices onyx-miuicamera)
+$(call inherit-product, device/xiaomi/onyx-miuicamera/device.mk)
 PRODUCT_PACKAGES += \
     init.camera.wmfix.sh
