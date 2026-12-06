@@ -134,7 +134,6 @@ bzl-modules = $(shell sed -n '$(foreach b,$(1),/^$(b)/,/^]/p;)' $(TARGET_KERNEL_
 # rust_binder.ko is not built: AOSPA's rustc is too old for this kernel and
 # onyx_aospa.config turns Rust off (binder is the built-in C driver).
 gki_modules := $(filter-out rust_binder.ko,$(strip $(call bzl-modules,_COMMON_GKI _ARM64_GKI)))
-kunit_modules := $(strip $(call bzl-modules,_KUNIT_FRAMEWORK _KUNIT_COMMON _KUNIT_CLK))
 
 BOARD_SYSTEM_KERNEL_MODULES_LOAD := $(gki_modules)
 BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(TARGET_KERNEL_SOURCE)/modules.vendor_blocklist.msm.sun
@@ -144,7 +143,8 @@ BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(first_stage_modules)
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(first_stage_modules) $(second_stage_modules)
 
 BOOT_KERNEL_MODULES := $(first_stage_modules) $(second_stage_modules)
-SYSTEM_KERNEL_MODULES := $(gki_modules) $(kunit_modules)
+# No KUnit modules: onyx_perf.config turns CONFIG_KUNIT off.
+SYSTEM_KERNEL_MODULES := $(gki_modules)
 
 TARGET_KERNEL_EXT_MODULE_ROOT := kernel/xiaomi/sm8735-modules
 TARGET_KERNEL_EXT_MODULES := \
